@@ -50,3 +50,32 @@ Dùng `aws secretsmanager delete-secret` để lên lịch xóa secret OpenRoute
   "DeletionDate": "2026-12-30T20:26:39.341000+07:00"
 }
 ```
+
+## L4 · Thử phát hành và quay lui
+
+Thử riêng trên lượt demo ngày 30/11/2026 sau khi hoàn thành lượt core ở trên. Image `v2` dùng cùng mã ứng dụng và có nhãn OCI `org.opencontainers.image.version=v2`, nên có digest riêng để kiểm tra việc chuyển image.
+
+| Bước | `/version` | Image digest |
+| --- | --- | --- |
+| Trước khi cập nhật | `v1` | `sha256:00c9141f4a43c000e83936c6201521102b5b59a547e33f0543f90c0f9f284fd4` |
+| Sau `./aws/lab.sh deploy v2` | `v2` | `sha256:104e07dcca48211a75c8a7575a874c3b4afcf6f1e54401a2468630efa98d7daa` |
+| Sau `./aws/lab.sh deploy v1` | `v1` | `sha256:00c9141f4a43c000e83936c6201521102b5b59a547e33f0543f90c0f9f284fd4` |
+
+Lần verify đầu của `v2` trả HTTP 502. Lần thử lại thành công và CloudWatch ghi nhận cùng `request_id` với kết quả kiểm thử.
+
+```text
+DAY16_SMOKE {"status": "ok", "version": "v2", "model": "openrouter/free", "provider": "openrouter", "request_id": "f9bf7d1ec29d4fe0aa28ca18763c8e1c", "reply": "Theo ghi chú Day 16, triển khai chatbot trên cloud gồm các bước:\n\n1. **Build image Docker** cho chatbot.\n2. **Đẩy image lên registry**:\n   - AWS: **ECR**\n   - GCP: **Artifact Registry**\n3. **Triển khai container**:\n   - AWS: **ECS** điều phối service, **Fargate** cung cấp compute\n   - GCP: **Cloud Run** phục vụ container\n4. **Gửi/kiểm tra log**:\n   - AWS: **CloudWatch**\n   - GCP: **Cloud Logging**"}
+2026-11-30T14:30:17.849000+00:00 chat_ok request_id=f9bf7d1ec29d4fe0aa28ca18763c8e1c version=v2 latency_ms=4754 tool_calls=2
+```
+
+Sau khi xác nhận task definition quay về đúng digest của `v1`, chạy `./aws/lab.sh destroy` và lên lịch xóa secret đã khôi phục cho lượt demo.
+
+```text
+cleanup_ok lab=day16-phantronghau-2a202603547
+```
+
+```json
+{
+  "DeletionDate": "2026-12-30T21:35:58.981000+07:00"
+}
+```
